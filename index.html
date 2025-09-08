@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Insurance Appeal System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .step {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .step.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .option:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+        }
+        
+        .option.selected {
+            border-color: #3b82f6;
+            background: #dbeafe;
+        }
+        
+        .option-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .option-desc {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .case-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .case-card:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+        }
+        
+        .case-card.selected {
+            border-color: #3b82f6;
+            background: #dbeafe;
+        }
+        
+        .case-title {
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .case-subtitle {
+            color: #ef4444;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        
+        .case-description {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+        
+        .document-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .doc-btn {
+            background: linear-gradient(45deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .doc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .appeal-btn {
+            background: linear-gradient(45deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 20px 40px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .appeal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(239, 68, 68, 0.4);
+        }
+        
+        .notification {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #1e40af;
+            font-weight: 500;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+        
+        .back-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Appeal Companion</h1>
+            <p>Simplifying insurance appeal processes with intelligent automation</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="content">
+            <!-- Step 1: Role Selection -->
+            <div class="step active" id="step1">
+                <div class="question">What is your role?</div>
+                <div class="options">
+                    <div class="option" onclick="selectRole('member')">
+                        <div class="option-title">👤 Member</div>
+                        <div class="option-desc">I am the patient or policy holder</div>
+                    </div>
+                    <div class="option" onclick="selectRole('caregiver')">
+                        <div class="option-title">👨‍👩‍👧‍👦 Caregiver</div>
+                        <div class="option-desc">I am caring for a family member or dependent</div>
+                    </div>
+                    <div class="option" onclick="selectRole('provider')">
+                        <div class="option-title">🏥 Provider (Dr/Nurse)</div>
+                        <div class="option-desc">I am a healthcare professional</div>
+                    </div>
+                </div>
+                <button class="btn-primary" id="nextBtn1" onclick="nextStep(1)" disabled>Continue</button>
+            </div>
+            
+            <!-- Step 2: Denial Reason -->
+            <div class="step" id="step2">
+                <div class="question">What reason did insurance give for the denial?</div>
+                <div class="options">
+                    <div class="option" onclick="selectReason('billing')">
+                        <div class="option-title">💳 Billing Code Error</div>
+                        <div class="option-desc">Incorrect or invalid billing codes submitted</div>
+                    </div>
+                    <div class="option" onclick="selectReason('authorization')">
+                        <div class="option-title">📋 Prior Authorization Not Obtained/Denied</div>
+                        <div class="option-desc">Required pre-approval was missing or rejected</div>
+                    </div>
+                    <div class="option" onclick="selectReason('necessity')">
+                        <div class="option-title">🔬 Not Medically Necessary</div>
+                        <div class="option-desc">Treatment deemed unnecessary by insurer</div>
+                    </div>
+                    <div class="option" onclick="selectReason('documentation')">
+                        <div class="option-title">📄 Incomplete Documentation</div>
+                        <div class="option-desc">Missing or insufficient medical records</div>
+                    </div>
+                    <div class="option" onclick="selectReason('other')">
+                        <div class="option-title">❓ Other</div>
+                        <div class="option-desc">Different reason not listed above</div>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="back-btn" onclick="prevStep(2)">← Back</button>
+                    <button class="btn-primary" id="nextBtn2" onclick="nextStep(2)" disabled>Continue</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Sample Cases -->
+            <div class="step" id="step3">
+                <div class="question">Select a sample case for demo:</div>
+                
+                <div class="case-card" onclick="selectCase('autism')">
+                    <div class="case-title">🧩 Autism Therapy Exceeds Limits</div>
+                    <div class="case-subtitle">Young child's critical developmental therapy deemed "unnecessary"</div>
+                    <div class="case-description">
+                        Ella Martinez, a 5-year-old diagnosed with autism spectrum disorder, was denied continued coverage for Applied Behavior Analysis (ABA) therapy despite physician recommendations. Insurer claimed therapy exceeded "reasonable coverage limits."
+                    </div>
+                </div>
+                
+                <div class="case-card" onclick="selectCase('pulmonary')">
+                    <div class="case-title">🫁 Pulmonary Hypertension Specialist – Out-of-Network</div>
+                    <div class="case-subtitle">Coverage denied for an expert who can make a life-changing diagnosis</div>
+                    <div class="case-description">
+                        Maria Lopez, a 52-year-old librarian, was diagnosed with advanced pulmonary hypertension. Her insurer denied coverage for the out-of-network provider, insisting that general cardiologists within the network are sufficient, despite their lack of expertise in this complex disorder.
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="back-btn" onclick="prevStep(3)">← Back</button>
+                    <button class="btn-primary" id="nextBtn3" onclick="nextStep(3)" disabled>Continue</button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Document Review -->
+            <div class="step" id="step4">
+                <div class="question">Review case documents:</div>
+                <div id="caseDetails"></div>
+                
+                <div class="document-options">
+                    <button class="doc-btn" onclick="previewDocument('policy')">
+                        📄 Coverage Policy<br>
+                        <small>Click to preview PDF</small>
+                    </button>
+                    <button class="doc-btn" onclick="previewDocument('denial')">
+                        ❌ Denial Letter<br>
+                        <small>Click to preview PDF</small>
+                    </button>
+                </div>
+                
+                <div id="notifications"></div>
+                
+                <button class="appeal-btn" onclick="generateAppeal()">
+                    ⚖️ Appeal This Denial
+                </button>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="back-btn" onclick="prevStep(4)">← Back</button>
+                </div>
+            </div>
+            
+            <!-- Step 5: Appeal Generated -->
+            <div class="step" id="step5">
+                <div class="question">🎉 Your appeal letter has been generated!</div>
+                <div style="text-align: center; padding: 30px;">
+                    <div style="background: #dcfce7; border: 2px solid #16a34a; border-radius: 12px; padding: 25px; margin: 20px 0;">
+                        <h3 style="color: #15803d; margin-bottom: 15px;">✅ Appeal Letter Ready</h3>
+                        <p style="color: #166534; margin-bottom: 20px;">
+                            Your personalized appeal letter has been generated with:
+                        </p>
+                        <ul style="color: #166534; text-align: left; max-width: 400px; margin: 0 auto;">
+                            <li>Coverage policy references</li>
+                            <li>Clinical guidelines citations</li>
+                            <li>Medical necessity documentation</li>
+                            <li>Patient history summary</li>
+                        </ul>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="downloadAppeal()" style="margin: 10px; font-size: 1.1rem; padding: 15px 30px;">
+                        📥 Download Appeal Letter (PDF)
+                    </button>
+                    
+                    <button class="btn-primary" onclick="resetDemo()" style="margin: 10px; background: linear-gradient(45deg, #6b7280, #4b5563);">
+                        🔄 Start New Appeal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentStep = 1;
+        let selectedRole = '';
+        let selectedReason = '';
+        let selectedCase = '';
+        
+        function updateProgress() {
+            const progress = (currentStep / 5) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+        
+        function selectRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('#step1 .option').forEach(opt => opt.classList.remove('selected'));
+            event.target.closest('.option').classList.add('selected');
+            document.getElementById('nextBtn1').disabled = false;
+            
+            // Show proactive notification
+            showNotification("✨ Great! Based on your role, I'll customize the appeal process for you.");
+        }
+        
+        function selectReason(reason) {
+            selectedReason = reason;
+            document.querySelectorAll('#step2 .option').forEach(opt => opt.classList.remove('selected'));
+            event.target.closest('.option').classList.add('selected');
+            document.getElementById('nextBtn2').disabled = false;
+            
+            showNotification("🎯 Perfect! I'll focus on addressing this specific denial reason in your appeal.");
+        }
+        
+        function selectCase(caseType) {
+            selectedCase = caseType;
+            document.querySelectorAll('.case-card').forEach(card => card.classList.remove('selected'));
+            event.target.classList.add('selected');
+            document.getElementById('nextBtn3').disabled = false;
+            
+            showNotification("📋 Case selected! I'll prepare the relevant documents for review.");
+        }
+        
+        function nextStep(step) {
+            document.getElementById(`step${step}`).classList.remove('active');
+            currentStep++;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgress();
+            
+            if (currentStep === 4) {
+                setupDocumentReview();
+            }
+        }
+        
+        function prevStep(step) {
+            document.getElementById(`step${step}`).classList.remove('active');
+            currentStep--;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgress();
+        }
+        
+        function setupDocumentReview() {
+            const caseDetails = document.getElementById('caseDetails');
+            const notifications = document.getElementById('notifications');
+            
+            if (selectedCase === 'autism') {
+                caseDetails.innerHTML = `
+                    <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 15px; margin: 20px 0;">
+                        <h4 style="color: #92400e; margin-bottom: 10px;">🧩 Autism Therapy Case</h4>
+                        <p style="color: #92400e;">Patient: Ella Martinez (5 years old)<br>
+                        Diagnosis: Autism Spectrum Disorder<br>
+                        Denied Service: Applied Behavior Analysis (ABA) Therapy<br>
+                        Denial Reason: Exceeds coverage limits</p>
+                    </div>
+                `;
+                
+                showNotification("⚠️ Alert: This case involves pediatric developmental therapy - medical necessity arguments will be strong.", notifications);
+            } else {
+                caseDetails.innerHTML = `
+                    <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 15px; margin: 20px 0;">
+                        <h4 style="color: #92400e; margin-bottom: 10px;">🫁 Pulmonary Hypertension Case</h4>
+                        <p style="color: #92400e;">Patient: Maria Lopez (52 years old)<br>
+                        Diagnosis: Advanced Pulmonary Hypertension<br>
+                        Denied Service: Out-of-network specialist consultation<br>
+                        Denial Reason: In-network alternatives available</p>
+                    </div>
+                `;
+                
+                showNotification("⚠️ Alert: Rare condition case - specialist expertise arguments will be key to success.", notifications);
+            }
+            
+            setTimeout(() => {
+                showNotification("📊 AI Analysis: I've identified strong grounds for appeal based on medical necessity standards.", notifications);
+            }, 2000);
+        }
+        
+        function previewDocument(docType) {
+            const docTitle = docType === 'policy' ? 'Coverage Policy' : 'Denial Letter';
+            showNotification(`📖 Opening ${docTitle} preview...`);
+            
+            // Create and show PDF preview modal
+            setTimeout(() => {
+                showPDFPreview(docType);
+            }, 500);
+        }
+        
+        function showPDFPreview(docType) {
+            // Create modal overlay
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+                animation: fadeIn 0.3s ease;
+            `;
+            
+            // Create PDF preview content
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background: white;
+                width: 90%;
+                max-width: 800px;
+                height: 90%;
+                border-radius: 15px;
+                padding: 20px;
+                overflow-y: auto;
+                position: relative;
+                box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            `;
+            
+            if (docType === 'policy') {
+                content.innerHTML = `
+                    <div style="text-align: right; margin-bottom: 20px;">
+                        <button onclick="this.closest('.modal-overlay').remove()" style="background: #ef4444; color: white; border: none; border-radius: 50%; width: 35px; height: 35px; cursor: pointer; font-size: 18px;">×</button>
+                    </div>
+                    <div style="font-family: 'Times New Roman', serif; line-height: 1.6; color: #333;">
+                        <div style="text-align: center; border-bottom: 3px solid #059669; padding-bottom: 20px; margin-bottom: 30px;">
+                            <h1 style="color: #059669; margin: 0; font-size: 24px;">HEALTHGUARD INSURANCE</h1>
+                            <h2 style="color: #065f46; margin: 10px 0; font-size: 20px;">COVERAGE POLICY DOCUMENT</h2>
+                            <p style="color: #6b7280; margin: 5px 0;">Policy Number: HG-2024-AUT-7891 | Effective Date: January 1, 2024</p>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="color: #059669; border-bottom: 2px solid #d1fae5; padding-bottom: 8px;">SECTION 4: BEHAVIORAL HEALTH SERVICES</h3>
+                            <h4 style="color: #065f46; margin: 20px 0 10px 0;">4.2 Applied Behavior Analysis (ABA) Therapy</h4>
+                            <p style="background: #f0fdf4; padding: 15px; border-left: 4px solid #059669; margin: 15px 0;">
+                                <strong>Coverage Provision:</strong> ABA therapy is covered when medically necessary for the treatment of autism spectrum disorders in members under age 21, subject to the following conditions:
+                            </p>
+                            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                                <li style="margin-bottom: 8px;">Services must be prescribed by a licensed physician or psychologist</li>
+                                <li style="margin-bottom: 8px;">Treatment plan must be developed by a Board Certified Behavior Analyst (BCBA)</li>
+                                <li style="margin-bottom: 8px;">Services must demonstrate measurable progress in treatment goals</li>
+                                <li style="margin-bottom: 8px;"><strong style="color: #dc2626;">Annual maximum: 40 hours per week, up to 1,500 hours per calendar year</strong></li>
+                            </ul>
+                            
+                            <h4 style="color: #065f46; margin: 20px 0 10px 0;">4.2.1 Medical Necessity Criteria</h4>
+                            <div style="background: #fefce8; padding: 15px; border-left: 4px solid #eab308; margin: 15px 0;">
+                                <p><strong>Medical necessity is established when:</strong></p>
+                                <ul style="margin: 10px 0 0 20px;">
+                                    <li>Member has a confirmed diagnosis of autism spectrum disorder</li>
+                                    <li>Treatment is expected to result in significant improvement in adaptive functioning</li>
+                                    <li>Less intensive interventions have been tried or are not appropriate</li>
+                                    <li>Services are provided in accordance with evidence-based practices</li>
+                                </ul>
+                            </div>
+                            
+                            <h4 style="color: #065f46; margin: 20px 0 10px 0;">4.2.2 Coverage Limitations</h4>
+                            <p style="background: #fef2f2; padding: 15px; border-left: 4px solid #ef4444; margin: 15px 0;">
+                                <strong>Important:</strong> Coverage limits are not absolute caps when medical necessity can be demonstrated through:
+                                <br>• Peer-reviewed clinical evidence
+                                <br>• Physician attestation of continued therapeutic benefit
+                                <br>• Documented progress toward treatment goals
+                                <br>• Comparison to established clinical guidelines (AAP, AMA)
+                            </p>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="color: #059669; border-bottom: 2px solid #d1fae5; padding-bottom: 8px;">SECTION 8: APPEALS PROCESS</h3>
+                            <p style="margin: 15px 0;">Members have the right to appeal coverage determinations. Appeals should include:</p>
+                            <ul style="margin-left: 20px;">
+                                <li>Medical records supporting continued necessity</li>
+                                <li>Treatment provider recommendations</li>
+                                <li>Evidence of therapeutic progress</li>
+                                <li>Reference to applicable coverage policy sections</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 12px;">
+                            <p>This document contains excerpts from the full policy. For complete terms and conditions, refer to the master policy document.</p>
+                            <p>© 2024 HealthGuard Insurance. All rights reserved.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div style="text-align: right; margin-bottom: 20px;">
+                        <button onclick="this.closest('.modal-overlay').remove()" style="background: #ef4444; color: white; border: none; border-radius: 50%; width: 35px; height: 35px; cursor: pointer; font-size: 18px;">×</button>
+                    </div>
+                    <div style="font-family: 'Arial', sans-serif; line-height: 1.6; color: #333;">
+                        <div style="text-align: center; border-bottom: 3px solid #ef4444; padding-bottom: 20px; margin-bottom: 30px;">
+                            <h1 style="color: #ef4444; margin: 0; font-size: 24px;">HEALTHGUARD INSURANCE</h1>
+                            <h2 style="color: #dc2626; margin: 10px 0; font-size: 20px;">COVERAGE DENIAL NOTICE</h2>
+                            <p style="color: #6b7280; margin: 5px 0;">Claim Number: CLM-2024-789456 | Date: March 15, 2024</p>
+                        </div>
+                        
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+                            <h3 style="color: #dc2626; margin: 0 0 10px 0;">COVERAGE DETERMINATION</h3>
+                            <p style="margin: 0; font-weight: 600; font-size: 18px; color: #991b1b;">DENIED</p>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="color: #374151; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px;">MEMBER INFORMATION</h3>
+                            <table style="width: 100%; margin-top: 15px;">
+                                <tr><td style="padding: 8px 0; font-weight: 600; width: 150px;">Member Name:</td><td style="padding: 8px 0;">Ella Martinez</td></tr>
+                                <tr><td style="padding: 8px 0; font-weight: 600;">Policy Number:</td><td style="padding: 8px 0;">HG-2024-AUT-7891</td></tr>
+                                <tr><td style="padding: 8px 0; font-weight: 600;">Date of Birth:</td><td style="padding: 8px 0;">June 12, 2019</td></tr>
+                                <tr><td style="padding: 8px 0; font-weight: 600;">Provider:</td><td style="padding: 8px 0;">Bright Futures ABA Center</td></tr>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="color: #374151; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px;">REQUESTED SERVICE</h3>
+                            <div style="background: #f9fafb; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                                <p><strong>Service:</strong> Applied Behavior Analysis (ABA) Therapy</p>
+                                <p><strong>CPT Codes:</strong> 97153, 97155, 97156, 97157</p>
+                                <p><strong>Requested Hours:</strong> 35 hours per week (continuation)</p>
+                                <p><strong>Date Range:</strong> April 1, 2024 - March 31, 2025</p>
+                                <p><strong>Total Annual Hours:</strong> 1,820 hours</p>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="color: #dc2626; border-bottom: 2px solid #fecaca; padding-bottom: 8px;">REASON FOR DENIAL</h3>
+                            <div style="background: #fef2f2; border-left: 4px solid #ef4444; padding: 15px; margin-top: 15px;">
+                                <h4 style="color: #991b1b; margin: 0 0 10px 0;">PRIMARY REASON: EXCEEDS COVERAGE LIMITS</h4>
+                                <p style="margin-bottom: 15px;">
+                                    The requested continuation of ABA therapy exceeds the annual coverage limit of 1,500 hours 
+                                    as specified in Policy Section 4.2. Member has already utilized 1,247 hours in the current 
+                                    benefit year.
+                                </p>
+                                <h4 style="color: #991b1b; margin: 15px 0 10px 0;">SUPPORTING RATIONALE:</h4>
+                                <ul style="margin-left: 20px; color: #7f1d1d;">
+                                    <li style="margin-bottom: 8px;">Coverage limits are established based on standard clinical guidelines</li>
+                                    <li style="margin-bottom: 8px;">Alternative therapeutic interventions may be considered</li>
+                                    <li style="margin-bottom: 8px;">Member may reapply in next benefit year (January 1, 2025)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="color: #059669; border-bottom: 2px solid #d1fae5; padding-bottom: 8px;">YOUR APPEAL RIGHTS</h3>
+                            <div style="background: #f0fdf4; border-left: 4px solid #059669; padding: 15px; margin-top: 15px;">
+                                <p style="margin-bottom: 10px;"><strong>You have the right to appeal this decision.</strong></p>
+                                <p style="margin-bottom: 10px;">To file an appeal, you must submit:</p>
+                                <ul style="margin: 10px 0 10px 20px;">
+                                    <li>Written appeal request within 60 days of this notice</li>
+                                    <li>Additional medical documentation supporting continued therapy</li>
+                                    <li>Treatment provider's clinical justification</li>
+                                    <li>Evidence of continued therapeutic benefit</li>
+                                </ul>
+                                <p style="margin-top: 15px; font-weight: 600;">
+                                    Appeal Address: HealthGuard Insurance Appeals Department<br>
+                                    P.O. Box 12345, Claims City, ST 12345<br>
+                                    Phone: 1-800-APPEALS | Fax: 1-800-FAX-APPS
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+                            <p style="color: #6b7280; font-size: 12px; margin-bottom: 10px;">
+                                This determination was made by: Dr. Sarah Johnson, MD, Medical Director<br>
+                                Review Date: March 15, 2024 | Reference Number: REV-789456-2024
+                            </p>
+                            <p style="color: #6b7280; font-size: 12px;">
+                                © 2024 HealthGuard Insurance. All rights reserved.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            modal.className = 'modal-overlay';
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+            
+            // Add click outside to close
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+        
+        function generateAppeal() {
+            showNotification("🤖 AI is generating your personalized appeal letter...");
+            
+            setTimeout(() => {
+                document.getElementById('step4').classList.remove('active');
+                currentStep = 5;
+                document.getElementById('step5').classList.add('active');
+                updateProgress();
+            }, 2000);
+        }
+        
+        function downloadAppeal() {
+            // Create PDF content
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add content to PDF
+            doc.setFontSize(20);
+            doc.text('INSURANCE APPEAL LETTER', 20, 30);
+            
+            doc.setFontSize(12);
+            doc.text('Date: ' + new Date().toLocaleDateString(), 20, 50);
+            doc.text('To: Insurance Claims Review Department', 20, 65);
+            doc.text('Re: Appeal for Denied Coverage', 20, 80);
+            
+            doc.text('Dear Claims Review Team,', 20, 100);
+            
+            const appealText = `
+I am writing to formally appeal the denial of coverage for the medical treatment
+outlined in the attached documentation. Based on my review of the coverage
+policy and clinical guidelines, I believe this denial is inconsistent with the
+terms of my policy and medical necessity standards.
+
+Key Points for Reconsideration:
+
+1. Medical Necessity: The treatment is medically necessary as evidenced by
+   clinical documentation and physician recommendations.
+
+2. Policy Coverage: The treatment falls within covered benefits as defined
+   in Section 4.2 of the coverage policy.
+
+3. Clinical Guidelines: The treatment aligns with established clinical
+   practice guidelines from recognized medical associations.
+
+I respectfully request that you reverse the denial decision and authorize
+coverage for this medically necessary treatment.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+[Patient/Caregiver Name]
+            `;
+            
+            const lines = doc.splitTextToSize(appealText, 170);
+            doc.text(lines, 20, 120);
+            
+            // Save the PDF
+            doc.save('Insurance_Appeal_Letter.pdf');
+            
+            showNotification("✅ Appeal letter downloaded successfully! Submit this to your insurance company.");
+        }
+        
+        function resetDemo() {
+            currentStep = 1;
+            selectedRole = '';
+            selectedReason = '';
+            selectedCase = '';
+            
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById('step1').classList.add('active');
+            
+            document.querySelectorAll('.option, .case-card').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.btn-primary').forEach(btn => btn.disabled = true);
+            document.getElementById('nextBtn1').disabled = true;
+            
+            updateProgress();
+        }
+        
+        function showNotification(message, container = null) {
+            const notificationDiv = document.createElement('div');
+            notificationDiv.className = 'notification';
+            notificationDiv.textContent = message;
+            
+            if (container) {
+                container.appendChild(notificationDiv);
+            } else {
+                // Create a temporary notification at the top of current step
+                const currentStepEl = document.querySelector('.step.active .content') || document.querySelector('.step.active');
+                const tempContainer = document.createElement('div');
+                tempContainer.appendChild(notificationDiv);
+                currentStepEl.insertBefore(tempContainer, currentStepEl.firstChild);
+                
+                setTimeout(() => {
+                    tempContainer.remove();
+                }, 4000);
+            }
+        }
+        
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
